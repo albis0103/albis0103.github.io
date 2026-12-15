@@ -1,0 +1,204 @@
+# Gaussian Process
+
+## 1. 定義
+
+GP 是函數的機率分布：隨機過程 $\lbrace f(x): x\in\mathcal{X}\rbrace $ 的任意有限子集 $(f(x_1),\dots,f(x_n))^\top$ 皆服從多元高斯分布。GP 完全由兩個函數決定：
+
+- 均值函數：$\mu_0(x)=\mathbb{E}[f(x)]$
+- 核函數：$k(x,x')=\mathrm{Cov}\big(f(x),f(x')\big)=\mathbb{E}\big[(f(x)-\mu_0(x))(f(x')-\mu_0(x'))\big]$
+
+記為 $f\sim\mathcal{GP}(\mu_0,k)$。
+
+- 多元高斯是有限維隨機向量的分布，GP 是它在函數空間（無限維）上的推廣。
+- 一致性：高斯分布的邊際仍是高斯，對任意子集取邊際結果相容，Kolmogorov 擴張定理保證 GP 存在。
+- $k$ 必須為正半定（PSD）：對任意 $x_{1:n}$，Gram 矩陣 $K_{ij}=k(x_i,x_j)$ 滿足 $K\succeq 0$。
+
+## 2. 核函數
+
+核函數編碼對 $f$ 的先驗假設：平滑度、週期性、尺度。
+
+|核函數|形式|樣本函數性質|
+|---|---|---|
+|RBF (SE)|$\sigma_f^2\exp\Big(-\tfrac12\sum_{i=1}^d\dfrac{(x_i-x_i')^2}{\ell_i^2}\Big)$|無限次可微；對實際系統假設過強|
+|Matérn-$\nu$|含 Bessel 函數 $K_\nu$|$\lceil\nu\rceil-1$ 次均方可微；$\nu=\tfrac12$ 為 Ornstein–Uhlenbeck 過程|
+|Matérn-5/2|$\sigma_f^2\big(1+\sqrt5 r+\tfrac53 r^2\big)e^{-\sqrt5 r},\ r=\lVert x-x'\rVert/\ell$|二次可微；BO 實務常用|
+|Periodic|$\sigma_f^2\exp\Big(-\dfrac{2\sin^2(\pi\lvert x-x'\rvert/p)}{\ell^2}\Big)$|週期為 $p$|
+|Linear|$\sigma_b^2+\sigma_v^2 x^\top x'$|等價於貝氏線性迴歸|
+
+- $\ell_i$（length-scale）：相關性隨距離衰減的速度，$\ell_i$ 越大，$f$ 沿第 $i$ 維越平滑。每維一個 $\ell_i$ 稱為 ARD。
+- $\sigma_f^2$：輸出振幅（訊號變異數）。
+- 核函數的和與乘積仍是合法核函數，可組合出複合結構（趨勢 + 週期）。
+
+## 3. 先驗與觀測模型
+
+對任意 $x_{1:n}$，令 $X=x_{1:n}$：
+
+$$ f(X)=\big(f(x_1),\dots,f(x_n)\big)^\top\sim\mathcal{N}\big(\mu_0(X), K\big),\qquad K=k(X,X)\in\mathbb{R}^{n\times n} $$
+
+![[IMG_3521 2.jpg|415]] ![[IMG_3522.jpg]] ![[IMG_3523.jpg]]
+
+找到藍色 Mean function 希望陰影面積最小
+
+- 均值函數可取 $\mu_0(x)=\mu+\sum_{i=1}^p\beta_i \psi_i(x)$，參數為 $\mu,\beta_i$（$\psi_i$ 為基底函數）。實務上常取常數 $\mu_0(x)=\mu$。
+- 核函數決定 $f$ 的平滑度假設：$x,x'$ 越近，$k(x,x')$ 越大，$f(x)$ 與 $f(x')$ 越相關。
+
+觀測模型：$y_i=f(x_i)+\varepsilon_i$，$\varepsilon_i\overset{\text{i.i.d.}}{\sim}\mathcal{N}(0,\sigma_\varepsilon^2)$，且 $\varepsilon\perp f$。
+
+## 4. 後驗
+
+給定 $\mathcal{D}_n=\lbrace (x_i,y_i)\rbrace _{i=1}^n$，$\mathbf{y}=y_{1:n}$，目標是 $f(x)\mid\mathcal{D}_n$。
+
+**Step 1：聯合分布。** 因 $\varepsilon\perp f$：
+
+$$ \mathrm{Cov}(\mathbf{y},\mathbf{y})=\mathrm{Cov}(f(X),f(X))+\mathrm{Cov}(\varepsilon,\varepsilon)=K+\sigma_\varepsilon^2 I \equiv K_y $$
+
+$$ \begin{bmatrix}\mathbf{y}\ f(x)\end{bmatrix}\sim\mathcal{N}\left(\begin{bmatrix}\mu_0(X)\ \mu_0(x)\end{bmatrix},\begin{bmatrix}K_y & k(X,x)\ k(x,X) & k(x,x)\end{bmatrix}\right) $$
+
+**Step 2：套用多元高斯條件分布公式**（證明見附錄 A）：
+
+$$ f(x)\mid\mathcal{D}_n\sim\mathcal{N}\big(\mu_n(x),\sigma_n^2(x)\big) $$
+
+$$ \mu_n(x)=\mu_0(x)+k(x,X) K_y^{-1} \big(\mathbf{y}-\mu_0(X)\big) $$
+
+$$ \sigma_n^2(x)=k(x,x)-k(x,X) K_y^{-1} k(X,x) $$
+
+- 多個測試點 $X__$：後驗共變異數 $k(X__,X__)-k(X__,X)K_y^{-1}k(X,X_*)$。
+- 無雜訊（$\sigma_\varepsilon^2=0$）：$K_y=K$，$\mathbf{y}=f(X)$。
+- 預測含雜訊的 $y_*$：變異數再加 $\sigma_\varepsilon^2$。
+
+**解讀**
+
+- 令 $\boldsymbol{\alpha}=K_y^{-1}\big(\mathbf{y}-\mu_0(X)\big)$，則 $\mu_n(x)=\mu_0(x)+\sum_{i=1}^n\alpha_i k(x_i,x)$：後驗均值是核函數的線性組合，形式同 Representer Theorem。$\mu_0=0$ 時數值上等同 kernel ridge regression（正則化係數 $\sigma_\varepsilon^2$）。
+- 此處 $\boldsymbol{\alpha}$ 是權重向量（沿用 Rasmussen & Williams 記號），與 [[Acquisition Function]] 的 $\alpha(x)$ 無關。
+- $\sigma_n^2(x)$ 不依賴 $\mathbf{y}$，只取決於輸入點位置。$x$ 離訓練資料越遠，$k(x,X)\to 0$，$\sigma_n^2(x)\to\sigma_f^2$（先驗變異數）。這是 GP 提供不確定性的來源。
+
+## 5. 超參數學習
+
+$\theta=(\ell_{1:d},\sigma_f,\sigma_\varepsilon,\dots)$，最大化 log marginal likelihood（$f$ 已被積分掉）：
+
+$$ \log p(\mathbf{y}\mid X,\theta)=-\tfrac12\big(\mathbf{y}-\mu_0(X)\big)^\top K_y^{-1}\big(\mathbf{y}-\mu_0(X)\big)-\tfrac12\log\lvert K_y\rvert-\tfrac n2\log 2\pi $$
+
+- 第一項：資料擬合。
+- 第二項：複雜度懲罰（模型越彈性，$\lvert K_y\rvert$ 越大）。兩項權衡構成自動的 Occam's razor。
+
+梯度：
+
+$$ \frac{\partial}{\partial\theta_j}\log p(\mathbf{y}\mid X,\theta)=\tfrac12 \mathrm{tr}\Big[\big(\boldsymbol{\alpha}\boldsymbol{\alpha}^\top-K_y^{-1}\big)\frac{\partial K_y}{\partial\theta_j}\Big] $$
+
+目標函數非凸，用 L-BFGS 搭配多次隨機初始化。
+
+## 6. Weight-space view
+
+設 $f(x)=\phi(x)^\top\mathbf{w}$，先驗 $\mathbf{w}\sim\mathcal{N}(\mathbf{0},\Sigma_p)$，則 $\mathbb{E}[f(x)]=0$，$\mathrm{Cov}\big(f(x),f(x')\big)=\phi(x)^\top\Sigma_p \phi(x')$。這是一個 GP，核為 $k(x,x')=\phi(x)^\top\Sigma_p \phi(x')$。
+
+- 反向：由 Mercer 定理，任一核對應（可能無限維的）特徵映射 $\phi$。RBF 核對應無限多個基底函數。
+- GP 是 kernel trick 的機率版：在無限維特徵空間做貝氏推論，計算量只與 $n$ 有關。
+- 單隱藏層、寬度 $\to\infty$、權重 i.i.d. 的神經網路，其先驗收斂到 GP（Neal, 1996），延伸出 NNGP 與 NTK。
+
+## 7. 計算複雜度與限制
+
+- 訓練：Cholesky 分解 $K_y=LL^\top$，時間 $O(n^3)$（來自 $K_y$ 的分解／求逆），記憶體 $O(n^2)$。
+- 預測：每個測試點，均值 $O(n)$，變異數 $O(n^2)$（$\boldsymbol{\alpha}$ 與 $L$ 已預先計算）。
+- $n\gtrsim10^4$ 需近似：
+    - Sparse GP / inducing points：SoR、FITC、SVGP（Titsias 2009；Hensman 2013 支援 mini-batch）
+    - Random Fourier Features
+    - 結構化：KISS-GP / SKI（Toeplitz、Kronecker 結構）
+- 非高斯概似（如分類）：後驗無解析解，需 Laplace、EP 或變分推論。
+- 高維：平穩核的距離度量失效，需 ARD 或 Deep Kernel Learning。
+
+## 8. 應用
+
+貝氏最佳化（見 [[Bayesian Optimization]]）、空間統計（kriging 即 GP 迴歸）、時間序列插值、surrogate modeling、小樣本且需要不確定性量化的迴歸。
+
+## 附錄 A：多元高斯條件分布證明
+
+### 設定
+
+$$ \begin{bmatrix}\mathbf{u}_A\ \mathbf{u}_B\end{bmatrix}\sim\mathcal{N}\left(\begin{bmatrix}\boldsymbol{\mu}_A\ \boldsymbol{\mu}_B\end{bmatrix},\begin{bmatrix}\Sigma_{AA}&\Sigma_{AB}\ \Sigma_{BA}&\Sigma_{BB}\end{bmatrix}\right),\qquad\Sigma_{BA}=\Sigma_{AB}^\top $$
+
+**目標**：求 $\mathbf{u}_A\mid\mathbf{u}_B$ 的分布。
+
+**結論**（兩種推導共同結果）：
+
+$$ \mathbf{u}_A\mid\mathbf{u}_B\sim\mathcal{N}(\boldsymbol{\mu}_{A|B}, \Sigma_{A|B}) $$
+
+$$ \boldsymbol{\mu}_{A|B}=\boldsymbol{\mu}_A+\Sigma_{AB}\Sigma_{BB}^{-1}(\mathbf{u}_B-\boldsymbol{\mu}_B),\qquad\Sigma_{A|B}=\Sigma_{AA}-\Sigma_{AB}\Sigma_{BB}^{-1}\Sigma_{BA} $$
+
+**對應 GP 後驗**（§4）：$\mathbf{u}_A=f(x)$，$\mathbf{u}_B=\mathbf{y}$。
+
+|通用符號|GP 符號|
+|---|---|
+|$\boldsymbol{\mu}_A$|$\mu_0(x)$|
+|$\boldsymbol{\mu}_B$|$\mu_0(X)$|
+|$\Sigma_{AA}$|$k(x,x)$|
+|$\Sigma_{AB}$|$k(x,X)$|
+|$\Sigma_{BB}$|$K_y=k(X,X)+\sigma_\varepsilon^2I$|
+|$\boldsymbol{\mu}_{A\mid B}$|$\mu_n(x)$|
+|$\Sigma_{A\mid B}$|$\sigma_n^2(x)$|
+
+### 推導一：構造獨立變數
+
+**Step 1：構造與 $\mathbf{u}_B$ 無關的 $\mathbf{z}$。** 令 $\mathbf{z}=\mathbf{u}_A-C\mathbf{u}_B$，要求 $\mathrm{Cov}(\mathbf{z},\mathbf{u}_B)=0$：
+
+$$ \mathrm{Cov}(\mathbf{z},\mathbf{u}_B)=\Sigma_{AB}-C \Sigma_{BB}=0 \Rightarrow C=\Sigma_{AB}\Sigma_{BB}^{-1} $$
+
+因 $(\mathbf{z},\mathbf{u}_B)$ 是聯合高斯（$\mathbf{u}_A,\mathbf{u}_B$ 的線性組合），不相關蘊含獨立：$\mathbf{z}\perp\mathbf{u}_B$。這一步只有高斯成立，一般分布不成立。
+
+**Step 2：條件均值。** $\mathbf{u}_A=\mathbf{z}+C\mathbf{u}_B$。條件於 $\mathbf{u}_B$ 時 $C\mathbf{u}_B$ 為常數，且 $\mathbf{z}$ 與 $\mathbf{u}_B$ 獨立：
+
+$$ \mathbb{E}[\mathbf{u}_A\mid\mathbf{u}_B]=\mathbb{E}[\mathbf{z}]+C\mathbf{u}_B=(\boldsymbol{\mu}_A-C\boldsymbol{\mu}_B)+C\mathbf{u}_B=\boldsymbol{\mu}_A+\Sigma_{AB}\Sigma_{BB}^{-1}(\mathbf{u}_B-\boldsymbol{\mu}_B) $$
+
+**Step 3：條件共變異數。**
+
+$$ \mathrm{Var}(\mathbf{u}_A\mid\mathbf{u}_B)=\mathrm{Var}(\mathbf{z})=\Sigma_{AA}-\Sigma_{AB}C^\top-C\Sigma_{BA}+C\Sigma_{BB}C^\top $$
+
+代入 $C=\Sigma_{AB}\Sigma_{BB}^{-1}$、$C^\top=\Sigma_{BB}^{-1}\Sigma_{BA}$，三個修正項都化為 $\Sigma_{AB}\Sigma_{BB}^{-1}\Sigma_{BA}$，係數 $-1-1+1=-1$：
+
+$$ \Sigma_{A|B}=\Sigma_{AA}-\Sigma_{AB}\Sigma_{BB}^{-1}\Sigma_{BA} $$
+
+### 推導二：對 pdf 指數項配方（精度矩陣版）
+
+**Step 1：條件密度正比於聯合密度。**
+
+$$ p(\mathbf{u}_A\mid\mathbf{u}_B)\propto p(\mathbf{u}_A,\mathbf{u}_B)\propto\exp\big(-\tfrac12J\big),\qquad J=(\mathbf{u}-\boldsymbol{\mu})^\top\Lambda(\mathbf{u}-\boldsymbol{\mu}) $$
+
+精度矩陣：
+
+$$ \Lambda=\begin{bmatrix}\Lambda_{AA}&\Lambda_{AB}\ \Lambda_{BA}&\Lambda_{BB}\end{bmatrix}=\begin{bmatrix}\Sigma_{AA}&\Sigma_{AB}\ \Sigma_{BA}&\Sigma_{BB}\end{bmatrix}^{-1},\qquad\Lambda_{BA}=\Lambda_{AB}^\top $$
+
+$\mathbf{u}_B$ 已觀測，視為常數；$J$ 視為 $\mathbf{u}_A$ 的函數，只對 $\mathbf{u}_A$ 配方。
+
+**Step 2：展開 $J$，按 $\mathbf{u}_A$ 的次數整理。** 令 $\mathbf{d}_A=\mathbf{u}_A-\boldsymbol{\mu}_A$，$\mathbf{d}_B=\mathbf{u}_B-\boldsymbol{\mu}_B$：
+
+$$ J=\mathbf{d}_A^\top\Lambda_{AA}\mathbf{d}_A+\mathbf{d}_A^\top\Lambda_{AB}\mathbf{d}_B+\mathbf{d}_B^\top\Lambda_{BA}\mathbf{d}_A+\mathbf{d}_B^\top\Lambda_{BB}\mathbf{d}_B $$
+
+兩個交叉項互為轉置且為純量，故相等；最後一項與 $\mathbf{u}_A$ 無關：
+
+$$ J=\mathbf{d}_A^\top\Lambda_{AA}\mathbf{d}_A+2 \mathbf{d}_A^\top\Lambda_{AB}\mathbf{d}_B+\text{const} $$
+
+展開 $\mathbf{d}_A$：
+
+$$ J=\mathbf{u}_A^\top\Lambda_{AA}\mathbf{u}_A-2 \mathbf{u}_A^\top\big[\Lambda_{AA}\boldsymbol{\mu}_A-\Lambda_{AB}(\mathbf{u}_B-\boldsymbol{\mu}_B)\big]+\text{const} $$
+
+**Step 3：與高斯指數比較係數。** $\mathcal{N}(\boldsymbol{\mu}_{A|B},\Sigma_{A|B})$ 的指數項為
+
+$$ J_G=(\mathbf{u}_A-\boldsymbol{\mu}_{A|B})^\top\Sigma_{A|B}^{-1}(\mathbf{u}_A-\boldsymbol{\mu}_{A|B})=\mathbf{u}_A^\top\Sigma_{A|B}^{-1}\mathbf{u}_A-2 \mathbf{u}_A^\top\Sigma_{A|B}^{-1}\boldsymbol{\mu}_{A|B}+\text{const} $$
+
+令 $J=J_G+\text{const}$，比較係數：
+
+- 二次項：$\Sigma_{A|B}^{-1}=\Lambda_{AA} \Rightarrow \Sigma_{A|B}=\Lambda_{AA}^{-1}$
+- 一次項：$\Sigma_{A|B}^{-1}\boldsymbol{\mu}_{A|B}=\Lambda_{AA}\boldsymbol{\mu}_A-\Lambda_{AB}(\mathbf{u}_B-\boldsymbol{\mu}_B)$，代入上式得
+
+$$ \boldsymbol{\mu}_{A|B}=\boldsymbol{\mu}_A-\Lambda_{AA}^{-1}\Lambda_{AB}(\mathbf{u}_B-\boldsymbol{\mu}_B) $$
+
+**Step 4：分塊求逆（Schur complement）轉回 $\Sigma$。**
+
+$$ \Lambda_{AA}=\big(\Sigma_{AA}-\Sigma_{AB}\Sigma_{BB}^{-1}\Sigma_{BA}\big)^{-1},\qquad\Lambda_{AA}^{-1}\Lambda_{AB}=-\Sigma_{AB}\Sigma_{BB}^{-1} $$
+
+代回：
+
+$$ \Sigma_{A|B}=\Sigma_{AA}-\Sigma_{AB}\Sigma_{BB}^{-1}\Sigma_{BA},\qquad\boldsymbol{\mu}_{A|B}=\boldsymbol{\mu}_A+\Sigma_{AB}\Sigma_{BB}^{-1}(\mathbf{u}_B-\boldsymbol{\mu}_B) $$
+
+## 參考
+
+Rasmussen & Williams, _Gaussian Processes for Machine Learning_, MIT Press, 2006（第 2 章對應 §4，第 5 章對應 §5）。

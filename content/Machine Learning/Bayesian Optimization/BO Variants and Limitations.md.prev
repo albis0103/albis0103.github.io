@@ -1,0 +1,19 @@
+# BO Variants and Limitations
+
+上層：[[Obsidian Vault/Machine Learning/Bayesian Optimization/Bayesian Optimization|Bayesian Optimization]]。
+
+## 限制與對應變體
+
+| 問題 | 原因 | 常見解法 |
+|---|---|---|
+| 高維（$d>20$） | GP 在高維的建模能力差，且 $\alpha$ 難以最佳化 | TuRBO（local trust region）、REMBO/ALEBO（隨機低維嵌入）、加性核 |
+| 樣本數大 | $O(n^3)$（見 [[Obsidian Vault/Machine Learning/Bayesian Optimization/Gaussian Process|Gaussian Process]] §7） | Sparse GP、以 random forest（SMAC）或神經網路作 surrogate |
+| 類別或整數參數 | 標準核假設連續空間 | SMAC、TPE、專用核（如 CoCaBO） |
+| 平行評估 | 一次只提出一點 | Batch BO：q-EI、local penalization |
+| 有限制條件 | 部分 $x$ 不可行 | Constrained BO：$\mathrm{EI}(x)\cdot\Pr[c(x)\le0]$ |
+| 多目標 | 需權衡多個指標 | EHVI（Expected Hypervolume Improvement） |
+| 評估成本可分級 | 可先用便宜的近似評估 | Multi-fidelity BO：Hyperband 結合 BO（BOHB） |
+
+## TPE
+
+TPE（Tree-structured Parzen Estimator，Hyperopt / Optuna 預設）也屬於 BO 家族。差別在於 GP 建模 $p(y\mid x)$，TPE 改為建模 $p(x\mid y)$：以分位數 $y^*$ 將資料切成好、壞兩組，分別以 KDE 估計 $l(x)$、$g(x)$，並最大化 $l(x)/g(x)$。EI 是 $l(x)/g(x)$ 的單調函數，故兩者等價。
