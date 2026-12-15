@@ -88,3 +88,13 @@ Strategy pattern 缺點：
 | Security             | Non - Functional Requirement | 安全測試團隊  | 測試攻擊者可利用的漏洞                                    | 已知漏洞被驗證、修復 |
 | Acceptance           | System Requirement           | 客戶      | 向顧客展示軟體滿足其需求                                   | 驗收通過，回饋被處理 |
 | Regression           | 修改後                          | 開發、運維人員 | 修改後仍滿足系統、效能、安全需求                               | 既有測試全過     |
+
+### WBS 
+[[WBS Work Breakdown Structure]]
+Example : 線上購票系統 WBS
+
+|          |               |                   | 購票系統專案      |                    |                   |            |
+| -------- | ------------- | ----------------- | ----------- | ------------------ | ----------------- | ---------- |
+| Activity | ==🟠需求截取==    |                   | ==🟡系統設計==  |                    | ==🟢測試==          |            |
+| Task     | ==🟠訪談 User== | ==🟠寫 Used Case== | ==🟡劃分子系統== | ==🟡設計 DB Schema== | ==🟢寫 Test Case== | ==🟢系統測試== |
+建立順序： Bottom up （列出 all Task $\rightarrow$ Activity）

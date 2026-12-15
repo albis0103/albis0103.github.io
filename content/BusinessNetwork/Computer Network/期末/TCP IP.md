@@ -168,3 +168,8 @@ DNS 依使用者位置回傳最近的伺服器（CDN），降低延遲
 | ------------------------------------ | ------------------------------------ |
 | 只加密 payload，用於 host to host          | 加密整個封包加 `NewIP` Header，用於 gateway 間  |
 | ![[Pasted image 20261215011115.png]] | ![[Pasted image 20261215011136.png]] |
+
+### ICMP, ping, traceroute
+- ICMP (Layer 3, IP port 1): 兩類訊息，Error Report 跟 Query
+	- Error Report: `Destination Unreachable`...
+	- Query: `echo request / response
