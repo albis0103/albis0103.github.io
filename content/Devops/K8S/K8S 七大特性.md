@@ -30,15 +30,33 @@ strategy:
 - 可用 pod 數下限：`replicas` - `maxUnavailable`
 ##### Rollback
 把**指定的舊 ReplicaSet 的 template 複製回 Deployment**，並且取的新的 **revision** 編號
+##### 常用操作
+
+bash
+
 ```bash
-kubectl set image deploy/app app=img:v2
-kubectl rollout status deploy/app
-kubectl roolout history deploy/app
+kubectl set image deploy/app app=img:v2            # app 是 container name，不是 deployment name
+kubectl annotate deploy/app kubernetes.io/change-cause="bump to v2"   # --record 已棄用
+kubectl rollout status deploy/app                  # 阻塞到完成或失敗
+kubectl rollout history deploy/app
+kubectl rollout history deploy/app --revision=2    # 看該 revision 的 template
+kubectl rollout undo deploy/app                    # 回上一版
 kubectl rollout undo deploy/app --to-revision=2
+kubectl rollout pause deploy/app                   # 暫停，可連續修改多個欄位後再 resume
+kubectl rollout resume deploy/app
+kubectl rollout restart deploy/app                 # 只更新 template annotation，強制滾動重建
+kubectl get rs -l app=app                          # 觀察新舊 RS 的 replicas 變化
 ```
 
+##### 官方文件
+
+- Deployment（Updating / Rolling Back / Strategy / Deployment status 各小節）：`concepts/workloads/controllers/deployment/`
+- ReplicaSet：`concepts/workloads/controllers/replicaset/`
+- Probe 設定：`tasks/configure-pod-container/configure-liveness-readiness-startup-probes/`
+- 欄位規格：`reference/kubernetes-api/workload-resources/deployment-v1/`
 #### 2. Self - Healing
 自我修復來自三層 reconcile loop，各自處理不同層級的故障：
+[[Self-Healing]]
 
 | 層級        | 元件                        | 行為                                                                                                                               |
 | --------- | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
@@ -47,7 +65,35 @@ kubectl rollout undo deploy/app --to-revision=2
 | Node      | node-lifecycle controller | 節點失聯（NodeStatus 逾時）後標記 `NotReady` 並加上 `node.kubernetes.io/unreachable` taint，Pod 在 `tolerationSeconds`（預設 300s）後被驅逐，由 RS 在其他節點重建 |
 
 **readinessProbe** 不重啟容器，只決定 Pod 是否列入 Service 的 Endpoints。三種 probe 的作用不同，不可混用。
+##### 常用操作
 
+bash
+
+```bash
+kubectl describe pod <pod>                      # Events、Last State、Restart Count
+kubectl logs <pod> -c <ctr> --previous          # 上一次崩潰的 log
+kubectl get events --sort-by=.lastTimestamp
+kubectl get pod -o wide                         # 看 NODE
+kubectl describe node <node>                    # Conditions、Taints
+kubectl get lease -n kube-node-lease
+kubectl drain <node> --ignore-daemonsets --delete-emptydir-data   # 有計畫地驅逐
+kubectl cordon <node> / uncordon <node>
+```
+
+yaml
+
+```yaml
+livenessProbe:  {httpGet: {path: /healthz, port: 8080}, periodSeconds: 10, failureThreshold: 3}
+readinessProbe: {httpGet: {path: /ready,   port: 8080}, periodSeconds: 5}
+startupProbe:   {httpGet: {path: /healthz, port: 8080}, periodSeconds: 5, failureThreshold: 30}  # 最多等 150s
+```
+
+#### 官方文件
+
+- Pod lifecycle（restart policy、container states、probe 三種）：`concepts/workloads/pods/pod-lifecycle/`
+- Probe 設定：`tasks/configure-pod-container/configure-liveness-readiness-startup-probes/`
+- Node（heartbeat、Node conditions）：`concepts/architecture/nodes/`
+- Taint 驅逐（Taint-based evictions 小節）：`concepts/scheduling-eviction/taint-and-toleration/`
 ### 3. HPA
 HPA 是 controller，每 15s（`--horizontal-pod-autoscaler-sync-period`）查詢 metrics 並調整 scale subresource 的 `replicas`。
 

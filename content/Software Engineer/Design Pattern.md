@@ -202,3 +202,13 @@ class Subject {
 ![[Pasted image 20261209145051.png]]
 - Subject 不再依賴 Observer 具體類別
 
+
+
+#### Example 產品銷售系統（catalog, product, unit）
+
+| Pattern   | 用在哪                        | 說明                                                                           |
+| --------- | -------------------------- | ---------------------------------------------------------------------------- |
+| Strategy  | 價格計算（折扣價格、運費價格..）          | 若用 `if-else`，每新增一種算法都要修改原類別。Strategy 將各算法封裝成實作同一介面的類別，可在執行期間替換               |
+| Observer  | 貨到通知功能（SMS、APP通知）          | 補貨通知與通知管道是一對多相依，透過 Observer 解耦自動通知                                           |
+| Composite | 商品種類（3C 種類可以包含電腦子類跟單一滑鼠商品） | `catelog` 3C 包含子 `catelog` 電腦 跟 `product` 產品，是 recursive 關係，透過同個介面操作單一產品跟子類別 |
+![[Pasted image 20261215111509.png]]

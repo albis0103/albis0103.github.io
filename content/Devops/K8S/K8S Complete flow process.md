@@ -45,7 +45,7 @@ Application
 **3. kube-proxy（Service 的資料平面）：DNAT把流量給Ingress pod**
 https://kubernetes.io/zh-cn/docs/concepts/architecture/
 ![[Pasted image 20261011162029.png]]
-- 監聽 API Server 的 Service / EndpointSlice 變化，在每個 Node 寫入規則：
+- 監聽 API Server 的 Service / EndpointSlice 變化，在每個 Node 寫入規則：[[Iptables and IPVS]]
     - **iptables**：KUBE-SERVICES → KUBE-SVC-xxx → KUBE-SEP-xxx，以 `statistic random` 做機率式負載平衡，O(n) 規則比對。
     - **IPVS**：核心 hash table，O(1) 查找，支援 rr / lc / sh 等演算法。
 - 動作是 **DNAT**（Destination NAT），**knob-proxy 透過 iptables or IPVS 規則攔截封包，把目的 `Cluster IP`改成 真實`Pod IP` 或 `Ingress Controller Pod IP`** 
