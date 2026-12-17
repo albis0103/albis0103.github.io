@@ -82,3 +82,16 @@ Routing table 只有 IP 沒有 mac，轉送需要知道其 `interface`對應 `MA
 | 封包  | 只保護上層協定                 | 保護整個封包外面再加上`NewIP`    |
 | 安全  | 較好，提供了 Host-to-Host 的保護 | 較差，Host 到 Gateway 沒保護 |
 | 成本  | 較高，每台主機都要設定 IPsec       | 較低，只需設定 Gateway       |
+
+### 兩個小組報告心得
+#### 雲原生與 Kubernetes
+主要內容
+- 介紹雲原生與 Kubernetes 7 大特性（Self Healing, Rolling Update, Auto scaling...）
+- 實作浮水印平台並讓 worker 動態擴縮容
+與課程關係
+- 七大特性中 Container 層的 Self Healing 重啟失敗時採用 Exponential Backoff，跟 Ethernet CSMA/CD 的 Exponential Random Backoff 是同個思路，用隨機必讓避免同時一直重試持續失敗
+
+### 網路監控軟體應用
+- 透過 GCP 建構網路監控環境，Zabbix 監控 Server 狀態，ntopng 監控 Ingres 流量
+與課程關係
+讓我更了解 flow control 與 congestion control 差異，兩者雖然都是做流量的管理，但是flow control 針對的是接收端 Server 的 Buffer size，Congestion Control 是所有 node 一起針對整體網路環境流量做控制

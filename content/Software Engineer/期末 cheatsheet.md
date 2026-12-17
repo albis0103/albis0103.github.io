@@ -23,7 +23,11 @@
 ### Requirement
 [[Requirement]]
 ##### 需求
-：Elicitation → Analysis → Specification → Validation
+1. Elicitation：收集需求
+2. Analysis：針對模糊的地方建立分析模型（Use Case, Activity...），用來推倒需求、限制，評估高優先需求與可行性
+3. Specification：撰寫 SRS
+4. Validation：審查 Use Case
+![[Pasted image 20261217210335.png]]
 ##### 邏輯設計
 [[邏輯設計與細部設計]]
 ：定目標 → 判斷系統類型 → 選架構風格 → 切子系統 → 定子系統介面 → 審查
@@ -35,7 +39,7 @@
 4. UI 設計（含使用者評估）
 5. 設計審查（correct, complete, consistent, realistic, readable）
 6. 邊界條件
-
+![[Pasted image 20261217210355.png]]
 ### Design Pattern
 [[Design Pattern]]
 
@@ -95,7 +99,7 @@ Strategy pattern 缺點：
 | Security             | Non - Functional Requirement | 安全測試團隊  | 測試攻擊者可利用的漏洞                                    | 已知漏洞被驗證、修復 |
 | Acceptance           | System Requirement           | 客戶      | 向顧客展示軟體滿足其需求                                   | 驗收通過，回饋被處理 |
 | Regression           | 修改後                          | 開發、運維人員 | 修改後仍滿足系統、效能、安全需求                               | 既有測試全過     |
-
+![[Pasted image 20261217210423.png]]
 ### WBS 
 [[WBS Work Breakdown Structure]]
 
@@ -172,6 +176,7 @@ Example : 線上購票系統 WBS
 | 架構風格         | Client - Server + N-tier<br>Persistence framework 隔離 DB，門市伺服器當緩衝，先暫存在轉送    |
 | 切子系統及子系統介面功能 | 制造端：註冊、下載鎖碼、鎖定、回報<br>總部：鎖碼管理、製造商註冊、回報<br>門市：解鎖紀錄緩衝、轉送、PC管理<br>櫃檯 PC ：只解鎖   |
 | 審查           | 每個設計目標可追朔到 Used case                                                       |
+![[Pasted image 20261217114057.png]]
 #### 細部設計（櫃檯解鎖 USB 為例）
 1. 物件互動：由鎖碼算解鎖碼，紀錄解鎖，送出紀錄
 2. 職責指派：[[Design Pattern]]
