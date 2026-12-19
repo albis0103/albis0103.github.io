@@ -1,7 +1,8 @@
 
 K8S 流量分為**外部進入（North-South）**與**叢集內部（East-West）**兩條路徑。以下以最典型的 Cloud LB → Ingress → Service → Pod 為例。
 
-## 一、外部請求完整路徑
+## 一、North - South
+##### Cluster 外到 Cluster 內：DNS → LB or Node Port → Kube-proxy → Ingress → pod
 
 ```
 Client
@@ -67,17 +68,20 @@ https://kubernetes.io/zh-cn/docs/concepts/architecture/
     - Overlay（Flannel VXLAN、Calico IPIP）：封裝後經 Node 網路傳輸。
     - Underlay / BGP（Calico BGP、Cilium native routing）：直接路由，無封裝。
 
-## 三、叢集內部（East-West）
+## 三、East-West 
+
+##### Cluster 內部：DNS → ClusterIP → DNAT → Pod
 
 ```
 Pod A → 查詢 CoreDNS（svc.ns.svc.cluster.local）
       → 取得 ClusterIP
       → 送出封包，Node 上 kube-proxy 規則 DNAT 為 PodIP
-      → CNI 轉送至 Pod B
+      → veth pair 轉送至 Pod B , if same node
+        CNI overlay (VXLAN/IPIP..) 送到對方 Node
 ```
 
 - Pod 的 `/etc/resolv.conf` 指向 CoreDNS Service IP，`ndots:5` 會造成多次無效查詢，可調整。
-- Headless Service（`clusterIP: None`）：DNS 直接回傳所有 Pod IP，不經 kube-proxy。
+- Headless Service（`clusterIP: None`）：DNS 直接回傳所有 Pod IP，**不經 kube-proxy**。
 
 ## 四、其他入口型態
 

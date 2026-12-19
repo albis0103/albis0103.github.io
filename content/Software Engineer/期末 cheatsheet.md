@@ -32,14 +32,14 @@
 [[邏輯設計與細部設計]]
 ：定目標 → 判斷系統類型 → 選架構風格 → 切子系統 → 定子系統介面 → 審查
 
-##### 細部設計
+##### 細部設計：User 只評估 UI
 1. 物件互動建模（scenario → sequence diagram）
 2. 職責指派（Controller / Expert / Creator）
 3. 設計類別圖
 4. UI 設計（含使用者評估）
 5. 設計審查（correct, complete, consistent, realistic, readable）
 6. 邊界條件
-![[Pasted image 20261217210355.png]]
+![[Pasted image 20261217224229.png]]
 ### Design Pattern
 [[Design Pattern]]
 
@@ -88,18 +88,19 @@ Strategy pattern 缺點：
 
 ### Software Testing in Life Cycle
 [[Testing]]
-![[Pasted image 20261216154558.png]]
+![[Pasted image 20261217221833.png]]
 
-| 測試                   | 階段                           | 執行人員    | 目的                                             | 驗收條件       |
-| -------------------- | ---------------------------- | ------- | ---------------------------------------------- | ---------- |
-| Unit                 | Implement                    | 開發者     | 開發者測試自己寫的 CUT<br>（Class, Component, Code Test） | 測試全部通過     |
-| Integration          | System Design                | 開發、測試人員 | 測試介面與元件之間相互行為，驗證系統設計                           | 介面互動正常     |
-| System               | System Engineer              | 測試團隊    | 確認系統滿足系統需求與限制                                  | 高優先需求全全部通過 |
-| Performance / Stress | Non - Functional Requirement | 測試團隊    | 測試系統回應時間、吞吐量，已經負載承受能力                          | 達到指定非功能需求  |
-| Security             | Non - Functional Requirement | 安全測試團隊  | 測試攻擊者可利用的漏洞                                    | 已知漏洞被驗證、修復 |
-| Acceptance           | System Requirement           | 客戶      | 向顧客展示軟體滿足其需求                                   | 驗收通過，回饋被處理 |
-| Regression           | 修改後                          | 開發、運維人員 | 修改後仍滿足系統、效能、安全需求                               | 既有測試全過     |
-![[Pasted image 20261217210423.png]]
+| 測試                   | 階段                           | 執行人員    | 目的                                                 | 驗收條件             |
+| -------------------- | ---------------------------- | ------- | -------------------------------------------------- | ---------------- |
+| Unit                 | Implement                    | 開發者     | 開發者測試自己寫的 **CUT**<br>（Class, Component, Code Test） | 測試全部通過           |
+| Integration          | System Design                | 開發、測試人員 | 測試**介面與元件之間相互行為**，驗證系統設計                           | 介面互動正常           |
+| Acceptance           | System Requirement<br>       | 客戶      | 向顧客展示**軟體滿足其需求**                                   | 驗收通過，回饋被處理       |
+| System               | System Engineer              | 測試團隊    | 確認系統滿足系統需求與限制<br>（性能、壓力、安全、接受度）                    | 高優先需求全全部通過       |
+| Recovery             | System Engineer              | 測試人員    | 強迫系統失效，檢查**安全恢復能力**                                | 回復正常，人工復原修復時間正常‘ |
+| Performance / Stress | Non - Functional Requirement | 測試團隊    | 測試系統**回應時間、吞吐量**，已經**負載承受能力**                      | 達到指定非功能需求        |
+| Security             | Non - Functional Requirement | 安全測試團隊  | 測試**攻擊者可利用的漏洞**                                    | 已知漏洞被驗證、修復       |
+| Regression           | 修改後                          | 開發、運維人員 | **修改後仍滿足系統測試需求**效能、壓力、安全、恢復                        | 既有測試全過           |
+![[Pasted image 20261218144554.png]]
 ### WBS 
 [[WBS Work Breakdown Structure]]
 

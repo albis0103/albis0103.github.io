@@ -18,7 +18,7 @@
 - 切割 Subnet：為了方便管理，避免 broadcast 封包給整個網路
 	- CIDR (Classless InterDomain Routing): 將多個網段**合併**，減少 Routing Table（左移：$4*$`/24` $=$`/22`）
 	- VLSM(Variance Length Subnet Mask)：將網路**切割**成不同長度 Subnet
-- mask: 用來計算 Network Address（`addr` AND `mask` = network / subnet address）
+- mask: 用來計算 Network Address（`addr` AND `mask` = network / subnet address），裡面的 `1` 對應 Network ID 跟 Subnet ID
 
 |                 | 作用                                    | 設錯的影響                |
 | --------------- | ------------------------------------- | -------------------- |
@@ -50,7 +50,7 @@
 
 - **IPv4 header**：Version 值是 4；Header Length 與 Total Length 標示封包大小；Identification、Flags、Fragment Offset 用於 fragmentation。
     - **TTL**：寄送端設定（通常 128），每經一個 router 減 1，減到 0 就丟棄，可能回 ICMP 錯誤訊息。
-    - **Protocol**：說明 Transport Layer Protocol ，1=ICMP、6=TCP、17=UDP。
+    - **Protocol**：說明 `payload` 是什麼 Transport Layer Protocol 的資料 ，1=ICMP、6=TCP、17=UDP。
     - **Header Checksum**：只檢查 header 錯誤，錯誤就丟棄，沒有重傳，所以 Internet 層仍不可靠。
     - Options 很少見，可能代表惡意封包。
 - IPv4 32 bits 有 40 多億個位址，但 IANA 以大塊分配，只有14% 在使用却已無法分配給新組織。IPv6 是 128 bits，但流量仍少。
@@ -98,7 +98,7 @@
 
 
 ### NAT (Network Address Translation)
-- NAT 把內部 private IP 與 port 轉換成對外的 public IP 與 port，外部看不到內部位置
+- NAT 把內部 private IP 與 port 轉換成對外的 public IP 與 port，外部看不到內部位置，對內外主機都透明（Transparent）
 - Private IP
 	- Class A: `10.0.0.0/8`
 	- Class B: `172.16.0.0/12`
@@ -114,7 +114,11 @@
 	- TURN Server 作為 雙方 Relay 產生專屬的 Relayed Transmission address（relay port）給雙方通訊
 ### DNS Domain Name System
 是 Internet 階層命名系統，把 Domain Name 解析成 IP 。
+- Domain is group of resource **under the control of organization.**
+- hosts 檔（`/etc/hosts`）是本機對照表，OS 先看 hosts找不到查DNS
 ##### Domain Name Tree
+- 頂層 domain （TLD or First Layer Domain）由 ICANN or registry 管理 
+- 13 組 root DNS Server，命名 A~Z (`a.root~server.net`~ `m.root~server.net`)
 
 | 階層               | 說明                                                                |
 | ---------------- | ----------------------------------------------------------------- |
@@ -132,12 +136,22 @@
 3. 本地 DNS Server 問 `pukanui.com` 的 Authoritative  DNS Server ，回覆 `dakine.pukanui.com` DNS Server IP
 4.  本地 DNS Server 問 `dakine.pukanui.com` 的 Authoritative  DNS Server ，再由本地 DNS Server 把回覆交給 Host(Client)
 
+##### DNS Open Resolver
+Open Resolver 是一台接受任意 IP 遞迴查詢 (`rd=1`) 的 DNS Server，沒用 ACL 限制來源。
+##### 威脅： DNS Reflection DDoS
+- 攻擊者把來源 IP 偽造成受害者，像 Open Resolver 送請求，且選擇回應很大的紀錄類型（`ANY, DNSKEY, TXT`）
+- 大型回應會被反射到受害者，受害者看到流量來自大量的合法 Resolver 難用單一來源封鎖
+
 ##### DNS Resource Record
 - `A` **(Forward lookup)**: Domain name $\rightarrow$ IP
 - `AAAA` **(Forward lookup)**: Domain name $\rightarrow$ IP
 - `PTR` **(Reverse lookup)**: IP $\rightarrow$ Domain name
 - `SOA`: Server 、管理者資訊
 - `CNAME`：網域別名
+##### Forward Lookup
+：Domain → IP(`A`, `AAAA`)。本機先查 Cache，問 Local DNS。沒答案再向 root, TLD, authoritative 逐層查，回傳 IP 並 Cache
+##### Reverse Lookup
+：IP → Domain (`PRT`)。把查詢的 IP 轉換成 Domain
 
 ##### CDN Application（ex. Akamai）
 DNS 依使用者位置回傳最近的伺服器（CDN），降低延遲
@@ -156,6 +170,7 @@ DNS 依使用者位置回傳最近的伺服器（CDN），降低延遲
 透過在 Internet 建立安全通道來通信的虛擬網路技術
 - site-to-site VPN: `IPsec`
 - Remote access VPN: `SSL/TLS`
+- `IPsec`能保護 Host to Host，所有上層協定
 
 |       | IPsec                                | SSL/TLS                                          |
 | ----- | ------------------------------------ | ------------------------------------------------ |
@@ -170,6 +185,21 @@ DNS 依使用者位置回傳最近的伺服器（CDN），降低延遲
 | ![[Pasted image 20261215011115.png]] | ![[Pasted image 20261215011136.png]] |
 
 ### ICMP, ping, traceroute
+是 IP 協定，但是是 IP 的 Payload，有獨立的 Head Structure
+
+| IP Header | ICMP Header / data | Payload |
+| --------- | ------------------ | ------- |
+
 - ICMP (Layer 3, IP port 1): 兩類訊息，Error Report 跟 Query
-	- Error Report: `Destination Unreachable`...
-	- Query: `echo request / response
+	- 錯誤回報 Error Report: `Destination Unreachable`...
+	- 診斷與查詢 Query: `echo request / response
+- `traceroute`：在路徑上依序送 `TTL = 1,2,3,..,` 的封包，從每個封包 `TTL` 歸零時回 `ICMP Time Exceed` 來獲取路徑上每一跳
+### 路由協定
+- Border Router：位於網路邊界，一邊網路外部一邊 AS 內
+- Internal Router：位於 AS 內，連接連接網路中不同 Subnet
+
+| Protocol | 用於                                 |
+| -------- | ---------------------------------- |
+| OSPF     | AS 內部，用 link - state (dijkstra) 路由 |
+| EIGRP    | AS 內部，Cisco 專屬                     |
+| BGP      | 外部，ISP 與組織間或 AS 之間                 |

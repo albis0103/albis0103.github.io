@@ -9,7 +9,8 @@
 - 光纖用波長（wavelength）衡量，無線電用頻率衡量
 - 資料 LAN 典型頻率 500 MHz - 10 GHz
 - 全向天線（Omnidirectional）：訊號向四面八方擴散，衰減快。手機使用權向天線，不用對準基地台
-- 碟型天線（Dish）：訊號集中在窄範圍，可傳較遠，必須對準接收端
+- 碟型天線（Dish antenna）：訊號集中在窄範圍，可傳較遠，**有方向性**必須對準接收端
+	- 手機位置跟方向都在變，需要用 Omnidirectional antenna
 
 #### Wireless Propagation Problem（中藥）
 [[Wireless Propagation Problem]]

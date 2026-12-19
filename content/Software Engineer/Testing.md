@@ -206,7 +206,7 @@ class UserBean {
 
 
 ### STLC : Software Testing in Life Cycle
-![[Pasted image 20261216154526.png]]
+![[Pasted image 20261217221833.png]]
 
 #### Unit Testing
 實作階段由**開發者**測試**自己寫的類別跟方法 (CUT**; Class / Code / Component Test) 

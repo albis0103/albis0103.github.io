@@ -13,8 +13,7 @@
 
 | IP and Mask | Next Hop | Matric | Interface |
 | ----------- | -------- | ------ | --------- |
-
-
+透過 Dynamic Routing Protocol (內部用 OSPF, 外部用 eBGP)與其他 Router 不斷交換路由資訊維護 Routing Table
 ##### 為何需要 ARP
 Routing table 只有 IP 沒有 mac，轉送需要知道其 `interface`對應 `MAC`
 
@@ -85,13 +84,20 @@ Routing table 只有 IP 沒有 mac，轉送需要知道其 `interface`對應 `MA
 
 ### 兩個小組報告心得
 #### 雲原生與 Kubernetes
+
 主要內容
 - 介紹雲原生與 Kubernetes 7 大特性（Self Healing, Rolling Update, Auto scaling...）
 - 實作浮水印平台並讓 worker 動態擴縮容
 與課程關係
-- 七大特性中 Container 層的 Self Healing 重啟失敗時採用 Exponential Backoff，跟 Ethernet CSMA/CD 的 Exponential Random Backoff 是同個思路，用隨機必讓避免同時一直重試持續失敗
+- Container 層的 Self Healing 重啟失敗時採用 Exponential Backoff，跟 Ethernet CSMA/CD 的 Exponential Random Backoff 是同個思路，用隨機必讓避免同時一直重試持續失敗
+心得
+- 更深入理解 K8S 完整架構，其 Control Plan 與 Node 的關係[[Control Plan and Nodes]]
+![[Pasted image 20261218171527.png]]
+
 
 ### 網路監控軟體應用
 - 透過 GCP 建構網路監控環境，Zabbix 監控 Server 狀態，ntopng 監控 Ingres 流量
 與課程關係
 讓我更了解 flow control 與 congestion control 差異，兩者雖然都是做流量的管理，但是flow control 針對的是接收端 Server 的 Buffer size，Congestion Control 是所有 node 一起針對整體網路環境流量做控制
+心得：
+- 更深入理解 SNMP agent 透過 OID 去管理
