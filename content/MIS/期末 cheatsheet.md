@@ -1,4 +1,4 @@
-#### IS Success Model
+#### D&M IS Success Model
 衡量資訊系統成效的模型，**品質**會**影響使用**跟**滿意度**，影響系統效用
 ![[Pasted image 20261221095106.png]]
 
