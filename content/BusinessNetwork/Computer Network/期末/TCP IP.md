@@ -5,12 +5,12 @@
 - Layer 1–2 用 OSI 標準；Layer 3–4 標準主要來自 IETF，稱 TCP/IP 標準，文件是 RFC。
 - 核心標準是 IP、TCP、UDP。Layer 3 還有 ICMP 和 ARP。
 
-|   |   |   |   |   |
-|---|---|---|---|---|
-|協定|層|連線|可靠性|重量|
-|TCP|4|Connection-oriented|Reliable|Heavyweight|
-|UDP|4|Connectionless|Unreliable|Lightweight|
-|IP|3|Connectionless|Unreliable|Lightweight|
+|     |     |                     |            |             |
+| --- | --- | ------------------- | ---------- | ----------- |
+| 協定  | 層   | 連線                  | 可靠性        | 重量          |
+| TCP | 4   | Connection-oriented | Reliable   | Heavyweight |
+| UDP | 4   | Connectionless      | Unreliable | Lightweight |
+| IP  | 3   | Connectionless      | Unreliable | Lightweight |
 
 ### 階層式 IPv4 位址與 mask
 
@@ -25,6 +25,7 @@
 | Subnet Mask     | 判斷是否在同個網段                             | 無法判斷是否要將流量交給 Gateway |
 | Default Gateway | 目的地不屬於本網段，Router 會轉送到 Default Gateway | 無法向外其他網段連線           |
 ### Router 運作（中藥）
+![[Pasted image 20261220111623.png]]
 1. **Find All Matched Row**：找到 Routing Table 中所有符合`Dest Net IP` 的 Row$$\text{Dest-ip}\;\cdot\;\text{Dest-mask}=\text{row-ip}\;\cdot\;\text{row-mask}$$
 2. **Find Best Matching**：選 Longest Prefix Matching，若長度相同則比較 metrics（ex. cost）
 3. **Forwarding**：從該列 `Interface` 送出，交給 Next-hop Router (透過 gateway)
@@ -46,6 +47,11 @@
 2. 其他裝置不回， 10.11.0.87 回 `ARP Response`
 3. 存入 ARP Cache
 
+#### Dynamic Routing
+1. 透過 Hello 封包建立鄰居關係，並計算 metrics
+2. 彼此交換廣播 linkstate 封包
+3. 計算最短路徑更新 routing table（Dijkstra, Bellmenford）
+Routing 是規劃封包從 Source 到 Destination 的過程，Forwarding 是決定傳送到下一點的過程
 ### IPv4 與 IPv6
 
 - **IPv4 header**：Version 值是 4；Header Length 與 Total Length 標示封包大小；Identification、Flags、Fragment Offset 用於 fragmentation。

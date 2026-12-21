@@ -1,6 +1,8 @@
 
 K8S 流量分為**外部進入（North-South）**與**叢集內部（East-West）**兩條路徑。以下以最典型的 Cloud LB → Ingress → Service → Pod 為例。
 
+- East-West: `coreDNS` → DNAT (`podIP: targetPort`) → pod
+- North-South: LB / Node port → kube-proxy → Ingress controller pod → pod
 ## 一、North - South
 ##### Cluster 外到 Cluster 內：DNS → LB or Node Port → Kube-proxy → Ingress → pod
 
@@ -55,10 +57,21 @@ https://kubernetes.io/zh-cn/docs/concepts/architecture/
 
 
 **4. Ingress**
+- `kube proxy` 只解析 domain，所以不同 service 可能被解析可能被解析到相同 pod IP (Ingress Controller pod) ，ingress controller 解析 http path 轉送給正確 pod
 
-- Ingress 資源只是規則；Ingress Controller 是實際的 L7 反向代理。
-- Controller 通常**直接用 EndpointSlice 的 Pod IP 作為 upstream**，繞過 Service 的 ClusterIP（不經 kube-proxy 第二次 DNAT）。
-- Gateway API（Gateway / HTTPRoute）是其後繼設計。
+ex. User 輸入後 kube proxy 解析
+```
+https://example.com/api/users   → DNS 解析 → 1.2.3.4:443
+https://example.com/index.html  → DNS 解析 → 1.2.3.4:443
+```
+Ingress controller: 
+```
+外部可見：1.2.3.4:443 (只有這一個)
+                │
+           controller pod
+            ├── /api → Service api (ClusterIP 10.96.0.10，外部看不到) → api pod
+            └── /    → Service web (ClusterIP 10.96.0.20，外部看不到) → web pod
+```
 
 **5. CNI（Pod 網路）**
 

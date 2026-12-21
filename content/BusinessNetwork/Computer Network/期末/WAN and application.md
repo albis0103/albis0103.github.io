@@ -3,11 +3,21 @@
 - 計費依賴頻寬與 SLA
 
 
-|      | Leased Line 租用專線 | PSDN <br>(Packet Switch Data Network) | Carrier Ethernet          | MPLS                        |
-| ---- | ---------------- | ------------------------------------- | ------------------------- | --------------------------- |
-| 業者提供 | Layer 1，一跳專用電路   | Layer 2，Virtual Circuit 的 Frame 轉送    | Layer 2，Ethernet Frame 轉送 | Layer 3，依 Header 內 Label 轉送 |
-| 誰管理  | 客戶自行             | 業者                                    | 業者                        | 業者                          |
-| ex.  | T1, T3           | ATM                                   | E-LAN                     |                             |
+
+|            | Leased Line               | Carrier Ethernet                | MPLS                                   |
+| ---------- | ------------------------- | ------------------------------- | -------------------------------------- |
+| Layer      | Layer-1 Phisical          | Layer-2 Datalink                | Layer 2.5 datalink 與 network 之間        |
+| Carrier 提供 | 提供一條專用固定速率的電路             | 提供 Ethernet 服務<br>Router 視為 LAN | 在共用線亂上提供一個 IP 網路<br>Router 視為 next hop |
+| User 使用    | 要自己做 Fram 設定等 (HDLC, PPP) | 可以直接使用現成 Port，只需要做 Ethernet 管理  | 直接使用 IP 網路，Carrier 負責所有 label 管理       |
+| 成本         | 高                         | 低                               | 最高                                     |
+| 範例         | T1, T3                    | E-LAN                           | Label Switch Path                      |
+
+#### PSDN (Packet Switched Data Netwrok)
+由 Carrier 建立營運的共享式封包交換網路 ，User 不用管 switch, trunk line 怎麼運作
+
+#### MPLS (Multi-Protocol Label Switching)
+Layer 2.5，透過 Traffic Engineer (Label Switch path) 決定Forward 路徑，Router 不用查表選 LPM
+
 #### WAN Optimization
 WAN的頻寬成本高，透過在流量大的共用線路兩端裝 WAN optimization 設備
 - 壓縮 Compression：傳送端把資料壓小，接收端還原

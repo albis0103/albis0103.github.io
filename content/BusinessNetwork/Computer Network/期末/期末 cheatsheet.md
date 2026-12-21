@@ -6,7 +6,7 @@
 
 ### Router 運作
 [[TCP IP]]
-1. Find all match table
+1. Find all match table：找到所有符合 Destination network IP 的 row $$\text{Dest.IP AND mask} = \text{row.IP AND mask}$$
 2. Find Best: longest prefix matching row, lower metrics
 3. 依查詢結果轉送對應`interface`
 ##### Routing Table 欄位
@@ -39,12 +39,12 @@ Routing table 只有 IP 沒有 mac，轉送需要知道其 `interface`對應 `MA
 
 ### WAN
 
-|      | Leased Line                 | Carrier Ethernet  |
-| ---- | --------------------------- | ----------------- |
-| 層級   | Layer 1                     | Layer 2           |
-| 業者提供 | 一條固定速率的電路                   | Ethernet Port 介面  |
-| 誰管理  | 客戶，自行設定 Frame 格式（PPP, HDLC） | 電信商，使用者直接用現成 Port |
-| 範例   | T1, T3                      | E-LAN             |
+|      | Leased Line                     | Carrier Ethernet      | MPLS |
+| ---- | ------------------------------- | --------------------- | ---- |
+| 層級   | Layer 1                         | Layer 2               |      |
+| 業者提供 | 一條固定速率的電路                       | Ethernet Port 介面      |      |
+| 誰管理  | 客戶，自行**設定 Frame 格式**（PPP, HDLC） | 電信商，使用者**直接用現成 Port** |      |
+| 範例   | T1, T3                          | E-LAN                 |      |
 
 #### MPLS (Multi Protocol Label Switching)
 每個封包都要用 router 做 LPM 查表，成本高
@@ -72,15 +72,17 @@ Routing table 只有 IP 沒有 mac，轉送需要知道其 `interface`對應 `MA
 3. Client 直接與用錄通信
 
 ### VPN
+[[TCP IP]]
 - Remote Access（`SSL`）：允許個人用戶從任何地方安全連接到工作網路
 - Site-to-Site （`IPsec`）：站點與站點間連接兩個或多個網路
 #### IPsec
 
-|     | Transport mode          | Tunnel Mode           |
-| --- | ----------------------- | --------------------- |
-| 封包  | 只保護上層協定                 | 保護整個封包外面再加上`NewIP`    |
-| 安全  | 較好，提供了 Host-to-Host 的保護 | 較差，Host 到 Gateway 沒保護 |
-| 成本  | 較高，每台主機都要設定 IPsec       | 較低，只需設定 Gateway       |
+|     | Transport mode                                        | Tunnel Mode                                                |
+| --- | ----------------------------------------------------- | ---------------------------------------------------------- |
+| 封包  | 只加密封包 payload<br>![[Pasted image 20261215011115.png]] | 加密整個封包外面加上 `NewIP`<br>![[Pasted image 20261215011136.png]] |
+| 適用  | Host to Host                                          | Gateway 之間                                                 |
+| 安全  | 較好，提供了 Host-to-Host 的保護                               | 較差，Host 到 Gateway 沒保護                                      |
+| 成本  | 較高，每台主機都要設定 IPsec                                     | 較低，只需設定 Gateway                                            |
 
 ### 兩個小組報告心得
 #### 雲原生與 Kubernetes
@@ -90,6 +92,7 @@ Routing table 只有 IP 沒有 mac，轉送需要知道其 `interface`對應 `MA
 - 實作浮水印平台並讓 worker 動態擴縮容
 與課程關係
 - Container 層的 Self Healing 重啟失敗時採用 Exponential Backoff，跟 Ethernet CSMA/CD 的 Exponential Random Backoff 是同個思路，用隨機必讓避免同時一直重試持續失敗
+- k8s pod 之間通訊是透過 coreDNS 解析服務名稱，用 Cluster IP DNAT 進行通信，不是直接 IP 通信
 心得
 - 更深入理解 K8S 完整架構，其 Control Plan 與 Node 的關係[[Control Plan and Nodes]]
 ![[Pasted image 20261218171527.png]]
@@ -100,4 +103,6 @@ Routing table 只有 IP 沒有 mac，轉送需要知道其 `interface`對應 `MA
 與課程關係
 讓我更了解 flow control 與 congestion control 差異，兩者雖然都是做流量的管理，但是flow control 針對的是接收端 Server 的 Buffer size，Congestion Control 是所有 node 一起針對整體網路環境流量做控制
 心得：
+[[SNMP (Simple Network Management Protocol)]]
 - 更深入理解 SNMP agent 透過 OID 去管理
+![[Pasted image 20261019095613.png|420]]
