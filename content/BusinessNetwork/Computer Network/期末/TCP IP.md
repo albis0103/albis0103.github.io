@@ -20,10 +20,10 @@
 	- VLSM(Variance Length Subnet Mask)：將網路**切割**成不同長度 Subnet
 - mask: 用來計算 Network Address（`addr` AND `mask` = network / subnet address），裡面的 `1` 對應 Network ID 跟 Subnet ID
 
-|                 | 作用                                    | 設錯的影響                |
-| --------------- | ------------------------------------- | -------------------- |
-| Subnet Mask     | 判斷是否在同個網段                             | 無法判斷是否要將流量交給 Gateway |
-| Default Gateway | 目的地不屬於本網段，Router 會轉送到 Default Gateway | 無法向外其他網段連線           |
+|                 | 作用                                    | 設錯的影響                    |
+| --------------- | ------------------------------------- | ------------------------ |
+| Subnet Mask     | 判斷是否在同個網段                             | 無法判斷**是否要將流量交給 Gateway** |
+| Default Gateway | 目的地不屬於本網段，Router 會轉送到 Default Gateway | 無法向外其他網段連線               |
 ### Router 運作（中藥）
 ![[Pasted image 20261220111623.png]]
 1. **Find All Matched Row**：找到 Routing Table 中所有符合`Dest Net IP` 的 Row$$\text{Dest-ip}\;\cdot\;\text{Dest-mask}=\text{row-ip}\;\cdot\;\text{row-mask}$$
@@ -41,11 +41,14 @@
 - 常用 row 會被存進 Route Cache 加速，但路由會變，要很快刪除
 
 #### ARP Address Resolution Protocol
-- Router 知道 `Next-Hop` IP 但不知道其 MAC，ARP 透過 IP address 詢問目標實體 MAC address
+- Router 知道 **`Next-Hop` IP** 但不知道 **`Next-Hop` MAC**，ARP 透過 IP address 詢問目標實體 MAC address
 - 每 Hop MAC 都改寫，IP 不變
 1. 廣播 `ARP Request` : "10.11.0.87"你的 MAC（`EUI-64`）?
-2. 其他裝置不回， 10.11.0.87 回 `ARP Response`
+2. 其他裝置不回， 10.11.0.87  reply (unicast)  `ARP Response`
 3. 存入 ARP Cache
+
+#### ARP Poisoning
+攻擊者發偽造的 ARP Reply，將 IP 對應到自己的 MAC 竊聽資訊
 
 #### Dynamic Routing
 1. 透過 Hello 封包建立鄰居關係，並計算 metrics
@@ -104,7 +107,8 @@ Routing 是規劃封包從 Source 到 Destination 的過程，Forwarding 是決�
 
 
 ### NAT (Network Address Translation)
-- NAT 把內部 private IP 與 port 轉換成對外的 public IP 與 port，外部看不到內部位置，對內外主機都透明（Transparent）
+- NAT 把內部 private IP 與 port 轉換成對外的 public IP 與 port，用於節審 public IP
+- 外部看不到內部位置，對內外主機都透明（Transparent）
 - Private IP
 	- Class A: `10.0.0.0/8`
 	- Class B: `172.16.0.0/12`
@@ -119,7 +123,7 @@ Routing 是規劃封包從 Source 到 Destination 的過程，Forwarding 是決�
 - TURN (Traversal Using Relay around NAT) STUN 失敗手段
 	- TURN Server 作為 雙方 Relay 產生專屬的 Relayed Transmission address（relay port）給雙方通訊
 ### DNS Domain Name System
-是 Internet 階層命名系統，把 Domain Name 解析成 IP 。
+UTP 53, 是 Internet 階層命名系統，把 Domain Name 解析成 IP 。
 - Domain is group of resource **under the control of organization.**
 - hosts 檔（`/etc/hosts`）是本機對照表，OS 先看 hosts找不到查DNS
 ##### Domain Name Tree
@@ -144,6 +148,8 @@ Routing 是規劃封包從 Source 到 Destination 的過程，Forwarding 是決�
 
 ##### DNS Open Resolver
 Open Resolver 是一台接受任意 IP 遞迴查詢 (`rd=1`) 的 DNS Server，沒用 ACL 限制來源。
+##### DNS Open Resolver 弱點
+對外部任意來源開放 DNS Recursive Query
 ##### 威脅： DNS Reflection DDoS
 - 攻擊者把來源 IP 偽造成受害者，像 Open Resolver 送請求，且選擇回應很大的紀錄類型（`ANY, DNSKEY, TXT`）
 - 大型回應會被反射到受害者，受害者看到流量來自大量的合法 Resolver 難用單一來源封鎖

@@ -32,7 +32,7 @@ WAN的頻寬成本高，透過在流量大的共用線路兩端裝 WAN optimizat
 
 #### Last mile
 電信業者的接入節點到用戶端設備的接取段（access network）
-- 常見：DSL, cable modem, 光線（FTTH）
+- 常見：DSL, cable modem, 光線（FTTH）, ADSL
 
 #### SD-WAN
 用撋體集中管理多條 WAN 線路（MPLS, 寬頻, LTE），依應用動態選最佳路徑

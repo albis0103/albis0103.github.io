@@ -54,6 +54,13 @@ Routing table 只有 IP 沒有 mac，轉送需要知道其 `interface`對應 `MA
 ##### 例子
 大型企業內關鍵應用（CRM, VoIP）要求高可靠性與安全性
 
+#### Last mile
+Carrier 提供的基地台到用戶的最後一段路徑，因為成本、部署難度被認為最具挑戰性的部分
+- 有線：FTTH
+	- 將光纖延伸到加基礎建設成本昂貴、安裝複雜
+- 無線：5G
+	- 高頻段訊號覆蓋範圍有限不易穿透，需部署大量小基地台
+
 
 ### Client / Server 與 P2P
 [[WAN and application]]
@@ -106,3 +113,8 @@ Routing table 只有 IP 沒有 mac，轉送需要知道其 `interface`對應 `MA
 [[SNMP (Simple Network Management Protocol)]]
 - 更深入理解 SNMP agent 透過 OID 去管理
 ![[Pasted image 20261019095613.png|420]]
+
+#### 網站類型
+- static website: 事先寫好的固定 HTML 
+- dynamic website：server 端接收到請求才產生HTML 傳送
+- active website：Server 傳 JavaScript / applet，由 Client Browser 執行
