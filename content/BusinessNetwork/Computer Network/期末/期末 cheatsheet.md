@@ -5,6 +5,7 @@
 3. 與 Source 相同 Filtering，不同並存在 Forwarding，不同且未知 Flooding
 
 ### Router 運作
+![[Pasted image 20261222085438.png]]
 [[TCP IP]]
 1. Find all match table：找到所有符合 Destination network IP 的 row $$\text{Dest.IP AND mask} = \text{row.IP AND mask}$$
 2. Find Best: longest prefix matching row, lower metrics
